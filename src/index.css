@@ -1,0 +1,13 @@
+@import "tailwindcss";
+.container{
+    max-width: 1300px;
+    width: 100%;
+    margin: 0 auto;
+}
+input{
+    border:1px solid #ddd;
+    max-width: 300px;
+    width: 100%;
+    min-height: 40px;
+    margin-bottom: 10px;
+}
