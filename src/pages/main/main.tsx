@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useState } from "react";
 import { useUser } from "../../service/getItem";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -14,33 +14,65 @@ const schema = yup
   .required();
 
 const Main = () => {
-  const { getUser } = useUser();
+  const [editId, setEditId] = useState<any>(null);
+  const { getUser, deleteUser, createUser, updateUser } = useUser();
   const { data } = getUser();
+  const { mutate } = deleteUser();
+  const { mutate: yangiYaratilgan } = createUser();
+  const { mutate: yangilash } = updateUser();
 
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(schema),
   });
-  const onSubmit = (data: any) => console.log(data);
+  const onSubmit = (data: any) => {
+    if (editId) {
+      yangilash({ id: editId, updated: data });
+      setEditId(null);
+      reset({
+        first_name: "",
+        last_name: "",
+        region: "",
+        gender: "",
+      });
+    } else {
+      yangiYaratilgan(data);
+      reset();
+    }
+  };
 
   return (
     <div>
       <div className="container">
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <input {...register("first_name")} />
-          <p>{errors.first_name?.message}</p>
+        <form
+          className="w-[400px]  mx-auto mb-[100px] mt-[20px]"
+          onSubmit={handleSubmit(onSubmit)}
+        >
+          <input
+            placeholder="Enter your full name"
+            {...register("first_name")}
+          />
+          <p className="text-[12px] text-[#d00000]">
+            {errors.first_name?.message}
+          </p>
 
-          <input {...register("last_name")} />
-          <p>{errors.last_name?.message}</p>
-          <input {...register("region")} />
-          <p>{errors.region?.message}</p>
-          <input {...register("gender")} />
-          <p>{errors.gender?.message}</p>
+          <input
+            placeholder="Enter your last name"
+            {...register("last_name")}
+          />
+          <p className="text-[12px] text-[#d00000]">
+            {errors.last_name?.message}
+          </p>
+          <input placeholder="Enter your region" {...register("region")} />
+          <p className="text-[12px] text-[#d00000]">{errors.region?.message}</p>
+          <input placeholder="Enter your gender" {...register("gender")} />
+          <p className="text-[12px] text-[#d00000]">{errors.gender?.message}</p>
 
-          <input type="submit" />
+          <input className="bg-[#ddd]" type="submit" />
         </form>
 
         <div className="grid grid-cols-4 gap-[12px]">
@@ -52,8 +84,25 @@ const Main = () => {
               <div>
                 <p>{item.first_name}</p>
                 <p>{item.last_name}</p>
-                <p>{item.gender}</p>
                 <p>{item.region}</p>
+                <p>{item.gender}</p>
+                <div className="flex items-center justify-center gap-[12px] mt-[20px]">
+                  <button
+                    onClick={() => {
+                      reset(item);
+                      setEditId(item.id);
+                    }}
+                    className="px-[40px] py-[12px] rounded-[12px] border text-[#fff] bg-[dodgerblue]"
+                  >
+                    Update
+                  </button>
+                  <button
+                    onClick={() => mutate(item.id)}
+                    className="px-[40px] py-[12px] bg-[#d00000] text-[#fff] rounded-[12px] border"
+                  >
+                    Delete
+                  </button>
+                </div>
               </div>
             </div>
           ))}

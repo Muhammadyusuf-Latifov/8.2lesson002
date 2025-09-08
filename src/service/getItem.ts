@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "./api";
 interface createUser {
+  id: number | string;
   first_name?: string;
   last_name?: string;
   address?: any;
